@@ -3,7 +3,7 @@
 import { openSans, rubik } from "@/lib/font";
 import { ArrowUp } from "lucide-react";
 import { motion } from "motion/react";
-import { useRef, useState } from "react";
+import { ChangeEvent, useRef, useState } from "react";
 import { BiX } from "react-icons/bi";
 import { FaFilePdf } from "react-icons/fa";
 import { MdAttachFile } from "react-icons/md";
@@ -20,7 +20,7 @@ export default function HomeComponent() {
     }
   }
 
-  function handleFileChange(e) {
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     setFile((prev) => {
       if (prev !== e.target.files && e.target.files.length > 0)
         return e.target.files;
@@ -48,7 +48,7 @@ export default function HomeComponent() {
 
         <div className="bg-[#171717] max-w-3/4 mx-auto mt-24 p-2 rounded-md border border-zinc-700">
           {file && (
-            <div className="bg-[#000000] w-fit  p-4 rounded-2xl mb-4 relative min-w-44">
+            <div className="bg-[#000000] w-fit  p-2 rounded-2xl mb-4 relative min-w-44">
               <div className="flex gap-4">
                 <FaFilePdf className="fill-red-500 size-6 " />
                 <div>
