@@ -11,3 +11,8 @@ export interface finalVerdictStoreType {
   finalVerdict: finalVerdictResponseType | null;
   setFinalVerdict: (val: finalVerdictResponseType) => void;
 }
+
+export interface pdfLinkStoreType {
+  pdfLink: string | null;
+  setPdfLink: (val: string) => void;
+}

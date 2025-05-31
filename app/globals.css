@@ -122,7 +122,8 @@
 }
 
 @theme {
-  --color-primary-btn-1: #1d9d9c;
+  --color-primary-btn-1: #09090b;
   --color-primary-btn-2: #a9f86e;
-  --color-primary-bg: #070707;
+  --color-primary-bg: #09090b;
+  --color-animation: #1e1627;
 }

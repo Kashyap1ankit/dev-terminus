@@ -19,10 +19,10 @@ import {
 } from "@/components/ui/card";
 import { ChartConfig, ChartContainer } from "@/components/ui/chart";
 import { openSans, rubik } from "@/lib/font";
-import { mockData } from "@/lib/constant";
+
 import Link from "next/link";
 import { IoReload } from "react-icons/io5";
-import { useFinalVerdict } from "@/store/store";
+import { mockData, useFinalVerdict } from "@/store/store";
 
 export const description = "A radial chart with a custom shape";
 
@@ -86,7 +86,7 @@ export function ChartRadialShape() {
                           y={viewBox.cy}
                           className="fill-foreground text-4xl font-bold"
                         >
-                          {finalVerdict.estimated_automation_percentage.toLocaleString()}
+                          {mockData.estimated_automation_percentage.toLocaleString()}
                         </tspan>
                         <tspan
                           x={viewBox.cx}
@@ -106,7 +106,7 @@ export function ChartRadialShape() {
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm">
         <div className="flex items-center gap-2 leading-wider font-medium text-sm md:text-lg  w-11/12 md:max-w-3/4 text-center">
-          {finalVerdict.final_verdict.summary_comment}
+          {mockData.final_verdict.summary_comment}
         </div>
 
         <div>

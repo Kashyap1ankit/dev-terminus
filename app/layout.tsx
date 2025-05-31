@@ -17,8 +17,9 @@ export default function RootLayout({
     <html lang="en">
       <body className=" bg-primary-bg min-h-screen">
         <Navbar />
+
         <main
-          className={`max-w-7xl mx-auto border-x border-zinc-600 min-h-screen`}
+          className={` max-w-7xl mx-auto border-x border-zinc-600 min-h-screen `}
         >
           {children}
         </main>
