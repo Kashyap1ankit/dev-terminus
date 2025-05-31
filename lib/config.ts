@@ -4,3 +4,5 @@ export const cloudinaryConfig = {
   resourceType: "auto",
   folder: "replace",
 };
+
+export const website_url = "https://dev-terminus.10xdevlab.in/";

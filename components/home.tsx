@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { BiX } from "react-icons/bi";
 import { FaFilePdf } from "react-icons/fa";
-import { MdAttachFile } from "react-icons/md";
+import { MdAttachFile, MdFeedback } from "react-icons/md";
 import { Button } from "./ui/button";
 import { generateSignature } from "@/lib/cloudinary-helper";
 import { v2 as cloudinary } from "cloudinary";
@@ -15,7 +15,9 @@ import { useFinalVerdict, usePdfLink } from "@/store/store";
 import { generateVerdict } from "@/lib/gemini";
 import { useRouter } from "next/navigation";
 import { GrAttachment } from "react-icons/gr";
-import { FiSend } from "react-icons/fi";
+import { FiSend, FiShare2 } from "react-icons/fi";
+import Link from "next/link";
+import ShareComponent from "./share";
 
 export default function HomeComponent() {
   const inptRef = useRef(null);
@@ -124,19 +126,16 @@ export default function HomeComponent() {
 
         <div className="relative">
           <motion.div
-            className="absolute w-[750px] h-[150px]  blur-2xl  before:absolute before:-inset-1 before:translate-y-[20px] before:translate-x-[100px]   before:bg-animation before:rounded-md z-0  "
-            initial={{
-              opacity: [1, 0, 0.5, 1],
-            }}
-            animate={{
-              opacity: [1, 0.75, 0.5, 0.25, 0.5, 0.75, 1],
-            }}
+            className="absolute w-[550px] h-[150px] blur-2xl rounded-md z-0 before:absolute before:inset-0  before:translate-x-52 before:bg-purple-500 before:via-pink-500 before:to-red-500 before:opacity-30 before:rounded-md"
+            initial={{ opacity: 0.5 }}
+            animate={{ opacity: [0.5, 0.25, 0.5] }}
             transition={{
-              duration: 5, // Animation duration in seconds
+              duration: 3,
+              ease: "easeInOut",
               repeat: Infinity,
+              repeatType: "loop",
             }}
-            // Loop infinitely
-          ></motion.div>
+          />
 
           <div className="relative bg-tranparent max-w-3/4 mx-auto mt-24  rounded-[24px] border border-zinc-800 ">
             {file && (
@@ -204,10 +203,27 @@ export default function HomeComponent() {
                 onClick={handleUpload}
               >
                 <FiSend />
-                <p className="text-zinc-00">Send</p>
+                <p className={`${rubik.className} text-zinc-400`}>Send</p>
               </Button>
             </footer>
           </div>
+        </div>
+
+        {/* footer  */}
+        <div
+          className={`${rubik.className} flex items-center gap-6 mt-16 justify-center`}
+        >
+          <ShareComponent />
+
+          <Link
+            href={
+              "mailto:kashyap25ankit@gmail.com?subject=DevTerminus Feedback"
+            }
+            className="flex items-center gap-2 text-xs bg-zinc-900 text-zinc-400 hover:bg-zinc-800 rounded-[12px] cursor-pointer p-2"
+          >
+            <MdFeedback />
+            <p className="text-white"> Give Feedback</p>
+          </Link>
         </div>
       </div>
     </div>
