@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+
 import "./globals.css";
 import Navbar from "@/components/navbar";
 
@@ -19,7 +19,7 @@ export default function RootLayout({
         <Navbar />
 
         <main
-          className={` max-w-7xl mx-auto border-x border-zinc-600 min-h-screen `}
+          className={` max-w-11/12 xl:max-w-7xl mx-auto border-x border-zinc-600 min-h-screen `}
         >
           {children}
         </main>

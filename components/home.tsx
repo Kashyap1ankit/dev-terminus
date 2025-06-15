@@ -1,23 +1,22 @@
 "use client";
 
 import { openSans, rubik } from "@/lib/font";
-import { ArrowUp } from "lucide-react";
 import { motion } from "motion/react";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useRef, useState } from "react";
 import { BiX } from "react-icons/bi";
 import { FaFilePdf } from "react-icons/fa";
-import { MdAttachFile, MdFeedback } from "react-icons/md";
+import { MdFeedback } from "react-icons/md";
 import { Button } from "./ui/button";
 import { generateSignature } from "@/lib/cloudinary-helper";
-import { v2 as cloudinary } from "cloudinary";
 import { cloudinaryConfig } from "@/lib/config";
 import { useFinalVerdict, usePdfLink } from "@/store/store";
 import { generateVerdict } from "@/lib/gemini";
 import { useRouter } from "next/navigation";
 import { GrAttachment } from "react-icons/gr";
-import { FiSend, FiShare2 } from "react-icons/fi";
+import { FiSend } from "react-icons/fi";
 import Link from "next/link";
 import ShareComponent from "./share";
+import { HashLoader } from "react-spinners";
 
 export default function HomeComponent() {
   const inptRef = useRef(null);
@@ -30,34 +29,35 @@ export default function HomeComponent() {
 
   function handleInputOpen() {
     if (inptRef.current) {
-      //@ts-ignore
+      // @ts-expect-error value is not recognized on HTMLInputElement without type assertion
       inptRef.current.click();
     }
   }
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     setFile((prev) => {
-      console.log(prev, e.target.files[0]);
+      //@ts-expect-error file values are not getting
       if (prev !== e.target.files && e.target.files.length > 0)
         return e.target.files;
       return prev;
     });
   }
 
-  function removeCodeBlockMarkers(str) {
+  function removeCodeBlockMarkers(str: string) {
     const lines = str.trim().split("\n");
     if (
       lines[0].startsWith("```") &&
       lines[lines.length - 1].startsWith("```")
     ) {
-      lines.shift(); // remove first line
-      lines.pop(); // remove last line
+      lines.shift();
+      lines.pop();
     }
     return lines.join("\n");
   }
   function handleFileRemove() {
     setFile(null);
     if (inptRef.current) {
+      //@ts-expect-error will fix
       inptRef.current.value = "";
     }
   }
@@ -78,21 +78,20 @@ export default function HomeComponent() {
 
       formData.append("signature", signature);
 
-      // const uploadResponse = await fetch(
-      //   `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/auto/upload`,
-      //   {
-      //     method: "POST",
-      //     body: formData,
-      //   }
-      // );
+      const uploadResponse = await fetch(
+        `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/auto/upload`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
-      // const data = await uploadResponse.json();
-      // setPdfLink(data.secure_url);
+      const data = await uploadResponse.json();
+      setPdfLink(data.secure_url);
+      //@ts-expect-error response is not getting types
+      const { response } = await generateVerdict(pdfLink, githubLink);
 
-      // const { response } = await generateVerdict(pdfLink, githubLink);
-      // console.log(response);
-
-      // setFinalVerdict(JSON.parse(removeCodeBlockMarkers(response)));
+      setFinalVerdict(JSON.parse(removeCodeBlockMarkers(response)));
       router.push("/verdict");
     } catch (error) {
       console.log(error);
@@ -102,31 +101,38 @@ export default function HomeComponent() {
   };
 
   if (loading) {
-    return <div className="text-white text-2xl text-center">Loading...</div>;
+    return (
+      <div className="text-white text-2xl flex justify-center items-center w-full h-screen">
+        <HashLoader color="#a9f86e" />
+      </div>
+    );
   }
 
   return (
-    <div className="flex justify-center items-center w-full  h-screen">
-      <div>
+    <div className="flex justify-center items-center w-full px-4 md:px-0 min-h-screen">
+      <div className="w-full max-w-2xl">
         <p
-          className={`${rubik.className} font-bold text-5xl font-semibold text-white`}
+          className={`${rubik.className} font-bold text-2xl md:text-5xl text-white text-center`}
         >
           Test your immunity against{" "}
-          <span className="relative before:absolute before:-inset-1 before:-skew-y-3 before:bg-violet-500">
+          <span className="relative inline-block">
+            <span className="absolute inset-0 -skew-y-3 bg-violet-500 rounded-md z-[-1]"></span>
             <span className="relative text-white dark:text-gray-950">
               automation
             </span>
           </span>
         </p>
 
-        <p className={`${openSans.className} text-zinc-300 text-center mt-4`}>
-          Give your resume & github profile , run & see whether you will survive
-          in futur or not.
+        <p
+          className={`${openSans.className} text-sm md:text-base text-zinc-300 text-center mt-4`}
+        >
+          Upload your resume & GitHub profile to check if you&apos;ll survive
+          the future job market.
         </p>
 
         <div className="relative">
           <motion.div
-            className="absolute w-[550px] h-[150px] blur-2xl rounded-md z-0 before:absolute before:inset-0  before:translate-x-52 before:bg-purple-500 before:via-pink-500 before:to-red-500 before:opacity-30 before:rounded-md"
+            className="absolute w-full h-[120px] blur-2xl rounded-md z-0 before:absolute before:inset-0 before:translate-x-10  before:bg-purple-500 before:via-pink-500 before:to-red-500 before:opacity-30 before:rounded-md"
             initial={{ opacity: 0.5 }}
             animate={{ opacity: [0.5, 0.25, 0.5] }}
             transition={{
@@ -137,22 +143,16 @@ export default function HomeComponent() {
             }}
           />
 
-          <div className="relative bg-tranparent max-w-3/4 mx-auto mt-24  rounded-[24px] border border-zinc-800 ">
+          <div className="relative bg-transparent w-full mx-auto mt-24 rounded-[24px] border border-zinc-800 p-4">
             {file && (
               <motion.div
-                className="bg-[#19171F] w-fit  p-2 rounded-2xl mb-4 relative min-w-44 m-4"
-                initial={{
-                  y: 15,
-                }}
-                animate={{
-                  y: 0,
-                }}
-                transition={{
-                  duration: 0.5,
-                }}
+                className="bg-[#19171F] w-full sm:w-fit p-2 rounded-2xl mb-4 relative min-w-44"
+                initial={{ y: 15 }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.5 }}
               >
-                <div className="flex gap-4">
-                  <FaFilePdf className="fill-red-500 size-6 " />
+                <div className="flex items-center gap-4">
+                  <FaFilePdf className="fill-red-500 size-6" />
                   <div>
                     <p
                       className={`text-white text-xs ${openSans.className} font-semibold`}
@@ -162,23 +162,22 @@ export default function HomeComponent() {
                     <p
                       className={`text-gray-400 text-xs ${openSans.className} font-semibold`}
                     >
-                      {Number((file[0].size / 1048576).toFixed(2))}
-                      mb
+                      {Number((file[0].size / 1048576).toFixed(2))} MB
                     </p>
                   </div>
                 </div>
 
                 <BiX
-                  className="absolute top-2 right-2 p-1 size-5 cursor-pointer  rounded-full bg-white"
+                  className="absolute top-2 right-2 p-1 size-5 cursor-pointer rounded-full bg-white"
                   onClick={handleFileRemove}
                 />
               </motion.div>
             )}
 
-            <form className="p-6 duration-500">
+            <form className="space-y-4">
               <input
-                className={`${openSans.className} w-full placeholder:text-zinc-500 outline-0 border-0 text-white placeholder:text-sm`}
-                placeholder="Enter your github profile"
+                className={`${openSans.className} w-full placeholder:text-zinc-500 outline-none border-none text-white placeholder:text-sm bg-transparent`}
+                placeholder="Enter your GitHub profile link"
                 onChange={(e) => setGithubLink(e.target.value)}
               />
 
@@ -186,43 +185,40 @@ export default function HomeComponent() {
                 type="file"
                 accept="application/pdf,application/vnd.ms-excel"
                 ref={inptRef}
-                className={`${openSans.className} w-full placeholder:text-zinc-500 outline-0 border-0 text-white placeholder:text-sm hidden`}
+                className="hidden"
                 onChange={handleFileChange}
               />
             </form>
 
-            <footer className="flex justify-between border-t border-zinc-800 p-6">
+            <footer className="flex flex-row justify-between items-center gap-4 sm:gap-0 border-t border-zinc-800 mt-6 pt-4">
               <GrAttachment
-                className="text-zinc-400 font-bold cursor-pointer size-8 bg-zinc-800 p-2 rounded-md "
+                className="text-zinc-400 font-bold cursor-pointer size-8 bg-zinc-800 p-2 rounded-md"
                 onClick={handleInputOpen}
               />
 
               <Button
-                className="flex items-center bg-zinc-800 hover:bg-zinc-800 rounded-md cursor-pointer p-2"
-                disabled={!file ? true : false}
+                className="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 rounded-md cursor-pointer px-4 py-2 disabled:opacity-50"
+                disabled={!file}
                 onClick={handleUpload}
               >
                 <FiSend />
-                <p className={`${rubik.className} text-zinc-400`}>Send</p>
+                <span className={`${rubik.className} text-zinc-400`}>Send</span>
               </Button>
             </footer>
           </div>
         </div>
 
-        {/* footer  */}
+        {/* Footer */}
         <div
-          className={`${rubik.className} flex items-center gap-6 mt-16 justify-center`}
+          className={`${rubik.className} flex flex-row gap-4 mt-12 justify-center items-center`}
         >
           <ShareComponent />
-
           <Link
-            href={
-              "mailto:kashyap25ankit@gmail.com?subject=DevTerminus Feedback"
-            }
-            className="flex items-center gap-2 text-xs bg-zinc-900 text-zinc-400 hover:bg-zinc-800 rounded-[12px] cursor-pointer p-2"
+            href="mailto:kashyap25ankit@gmail.com?subject=DevTerminus Feedback"
+            className="flex items-center gap-2 text-xs bg-zinc-900 text-zinc-400 hover:bg-zinc-800 rounded-[12px] cursor-pointer px-4 py-2"
           >
             <MdFeedback />
-            <p className="text-white"> Give Feedback</p>
+            <p className="text-white">Give Feedback</p>
           </Link>
         </div>
       </div>

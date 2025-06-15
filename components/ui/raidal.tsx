@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader, TrendingUp } from "lucide-react";
 import {
   Label,
   PolarGrid,
@@ -22,7 +21,8 @@ import { openSans, rubik } from "@/lib/font";
 
 import Link from "next/link";
 import { IoReload } from "react-icons/io5";
-import { mockData, useFinalVerdict } from "@/store/store";
+import { useFinalVerdict } from "@/store/store";
+import { useEffect } from "react";
 
 export const description = "A radial chart with a custom shape";
 
@@ -42,6 +42,12 @@ const chartConfig = {
 
 export function ChartRadialShape() {
   const { finalVerdict } = useFinalVerdict();
+
+  useEffect(() => {
+    if (!finalVerdict) {
+      return window.location.replace("/");
+    }
+  }, [finalVerdict]);
 
   return finalVerdict ? (
     <Card
@@ -69,6 +75,7 @@ export function ChartRadialShape() {
               className="first:fill-muted last:fill-background"
               polarRadius={[86, 74]}
             />
+
             <RadialBar dataKey="visitors" background />
             <PolarRadiusAxis tick={false} tickLine={false} axisLine={false}>
               <Label
@@ -86,7 +93,7 @@ export function ChartRadialShape() {
                           y={viewBox.cy}
                           className="fill-foreground text-4xl font-bold"
                         >
-                          {mockData.estimated_automation_percentage.toLocaleString()}
+                          {finalVerdict.estimated_automation_percentage.toLocaleString()}
                         </tspan>
                         <tspan
                           x={viewBox.cx}
@@ -106,7 +113,7 @@ export function ChartRadialShape() {
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm">
         <div className="flex items-center gap-2 leading-wider font-medium text-sm md:text-lg  w-11/12 md:max-w-3/4 text-center">
-          {mockData.final_verdict.summary_comment}
+          {finalVerdict.final_verdict.summary_comment}
         </div>
 
         <div>
