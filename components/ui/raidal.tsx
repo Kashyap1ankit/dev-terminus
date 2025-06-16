@@ -22,7 +22,7 @@ import { openSans, rubik } from "@/lib/font";
 import Link from "next/link";
 import { IoReload } from "react-icons/io5";
 import { useFinalVerdict } from "@/store/store";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export const description = "A radial chart with a custom shape";
 
@@ -43,10 +43,17 @@ const chartConfig = {
 export function ChartRadialShape() {
   const { finalVerdict } = useFinalVerdict();
 
+  const [percentage, setPercentage] = useState<null | number>(null);
+
   useEffect(() => {
     if (!finalVerdict) {
       return window.location.replace("/");
     }
+    setPercentage(
+      // @ts-expect-error no defined error
+      Number(finalVerdict.estimated_automation_percentage.slice(0, 2) / 100) *
+        360
+    );
   }, [finalVerdict]);
 
   return finalVerdict ? (
@@ -64,7 +71,7 @@ export function ChartRadialShape() {
         >
           <RadialBarChart
             data={chartData}
-            endAngle={100}
+            endAngle={percentage ? percentage : 186}
             innerRadius={80}
             outerRadius={140}
           >

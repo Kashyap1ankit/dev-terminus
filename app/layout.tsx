@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 import Navbar from "@/components/navbar";
-
+import { Toaster } from "@/components/ui/sonner";
 export const metadata: Metadata = {
   title: "DevTerminus",
   description: "Test your immunity against automation",
@@ -23,6 +23,8 @@ export default function RootLayout({
         >
           {children}
         </main>
+
+        <Toaster />
       </body>
     </html>
   );

@@ -16,3 +16,8 @@ export interface pdfLinkStoreType {
   pdfLink: string | null;
   setPdfLink: (val: string) => void;
 }
+
+export interface resumeContextType {
+  resumeContext: string | null;
+  setResumeContext: (val: string) => void;
+}

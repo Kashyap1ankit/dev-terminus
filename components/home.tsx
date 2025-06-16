@@ -9,7 +9,7 @@ import { MdFeedback } from "react-icons/md";
 import { Button } from "./ui/button";
 import { generateSignature } from "@/lib/cloudinary-helper";
 import { cloudinaryConfig } from "@/lib/config";
-import { useFinalVerdict, usePdfLink } from "@/store/store";
+import { useFinalVerdict, usePdfLink, useresumeContext } from "@/store/store";
 import { generateVerdict } from "@/lib/gemini";
 import { useRouter } from "next/navigation";
 import { GrAttachment } from "react-icons/gr";
@@ -17,6 +17,8 @@ import { FiSend } from "react-icons/fi";
 import Link from "next/link";
 import ShareComponent from "./share";
 import { HashLoader } from "react-spinners";
+import { parsePdf } from "@/app/actions/pdf";
+import { toast } from "sonner";
 
 export default function HomeComponent() {
   const inptRef = useRef(null);
@@ -24,8 +26,28 @@ export default function HomeComponent() {
   const [githubLink, setGithubLink] = useState<null | string>(null);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const { pdfLink, setPdfLink } = usePdfLink();
+  const { setPdfLink } = usePdfLink();
   const { setFinalVerdict } = useFinalVerdict();
+
+  const { resumeContext, setResumeContext } = useresumeContext();
+
+  function checkGithub() {
+    if (!githubLink) return true;
+    if (!githubLink.startsWith("https://github.com/")) return true;
+    return false;
+  }
+
+  async function handleResumeExtractionCall(val: FileList | null) {
+    const response = await parsePdf(val);
+    if (!response)
+      return toast.error("Some Error occured in Parsing Resume", {
+        richColors: true,
+      });
+    setResumeContext(response);
+    return toast.success("Resume Parsed Successfully", {
+      richColors: true,
+    });
+  }
 
   function handleInputOpen() {
     if (inptRef.current) {
@@ -34,11 +56,14 @@ export default function HomeComponent() {
     }
   }
 
-  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     setFile((prev) => {
       //@ts-expect-error file values are not getting
-      if (prev !== e.target.files && e.target.files.length > 0)
+      if (prev !== e.target.files && e.target.files.length > 0) {
+        handleResumeExtractionCall(e.target.files);
         return e.target.files;
+      }
+      handleResumeExtractionCall(prev);
       return prev;
     });
   }
@@ -67,6 +92,12 @@ export default function HomeComponent() {
       setLoading(true);
       if (!file) return;
 
+      //@ts-expect-error response is not getting types
+      const { response } = await generateVerdict(resumeContext, githubLink);
+
+      setFinalVerdict(JSON.parse(removeCodeBlockMarkers(response)));
+      router.push("/verdict");
+
       const { signature, timestamp } = await generateSignature();
 
       const formData = new FormData();
@@ -88,11 +119,6 @@ export default function HomeComponent() {
 
       const data = await uploadResponse.json();
       setPdfLink(data.secure_url);
-      //@ts-expect-error response is not getting types
-      const { response } = await generateVerdict(pdfLink, githubLink);
-
-      setFinalVerdict(JSON.parse(removeCodeBlockMarkers(response)));
-      router.push("/verdict");
     } catch (error) {
       console.log(error);
     } finally {
@@ -179,6 +205,7 @@ export default function HomeComponent() {
                 className={`${openSans.className} w-full placeholder:text-zinc-500 outline-none border-none text-white placeholder:text-sm bg-transparent`}
                 placeholder="Enter your GitHub profile link"
                 onChange={(e) => setGithubLink(e.target.value)}
+                required
               />
 
               <input
@@ -198,7 +225,7 @@ export default function HomeComponent() {
 
               <Button
                 className="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 rounded-md cursor-pointer px-4 py-2 disabled:opacity-50"
-                disabled={!file}
+                disabled={!file || checkGithub()}
                 onClick={handleUpload}
               >
                 <FiSend />
